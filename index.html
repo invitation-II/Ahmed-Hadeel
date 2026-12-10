@@ -322,12 +322,12 @@ const envelope=$("openBtn");
 envelope.addEventListener("click",()=>{
   if(envelope.classList.contains("open"))return;
   envelope.classList.add("open");startAmbience();
-  setTimeout(()=>envelope.classList.add("rise"),450);setTimeout(()=>envelope.classList.add("zoom"),1000);
+  setTimeout(()=>envelope.classList.add("rise"),450);setTimeout(()=>envelope.classList.add("zoom"),1500);
   setTimeout(()=>{
     document.body.classList.add("started");$("intro").classList.add("hide");
     setTimeout(()=>$("intro").remove(),900);
     render();start();
-  },1700);
+  },2000);
 });
 
 function updateCountdown(){
