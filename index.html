@@ -15,7 +15,7 @@
 html,body{height:100%}
 body{margin:0;background:#07110f;color:var(--cream);font-family:var(--sans);overflow:hidden}
 button,a,input,textarea{font:inherit}button{cursor:pointer}
-#intro{position:fixed;inset:0;z-index:50;display:grid;place-items:center;overflow:hidden;background:radial-gradient(ellipse at 50% 42%,#24463b 0%,#10231f 42%,#07110f 100%);transition:opacity .8s ease,visibility .8s}
+#intro{position:fixed;inset:0;z-index:50;display:grid;place-items:center;overflow:hidden;background:radial-gradient(ellipse at 50% 42%,#24463b 0%,#10231f 42%,#07110f 100%);transition:opacity .7s ease,visibility .7s}
 #intro.hide{opacity:0;visibility:hidden;pointer-events:none}
 .light-orb{position:absolute;width:48vw;height:48vw;max-width:700px;max-height:700px;border-radius:50%;background:radial-gradient(circle,#d7b77c44,transparent 70%)}
 .intro-content{position:relative;z-index:2;text-align:center;padding:20px;width:min(92vw,620px)}
@@ -50,7 +50,7 @@ button,a,input,textarea{font:inherit}button{cursor:pointer}
 .envelope.rise .env-letter{transform:translateY(-44%);box-shadow:0 8px 20px #0006}
 .envelope.zoom .env-letter{transform:translateY(-44%);z-index:3}
 /* ===== الحديقة والرحلة ===== */
-#stage{position:fixed;inset:0;overflow:hidden;perspective:900px;perspective-origin:50% 50%;opacity:0;visibility:hidden;transition:opacity 1s ease;background:linear-gradient(180deg,#040a09 0%,#0b1c19 28%,#16322a 44%,#8a7650 49.7%,#25402e 50.4%,#14291f 64%,#09130f 100%)}
+#stage{position:fixed;inset:0;overflow:hidden;perspective:900px;perspective-origin:50% 50%;opacity:0;visibility:hidden;transition:opacity .7s ease;background:linear-gradient(180deg,#040a09 0%,#0b1c19 28%,#16322a 44%,#8a7650 49.7%,#25402e 50.4%,#14291f 64%,#09130f 100%)}
 body.started #stage{opacity:1;visibility:visible}
 #sky{position:absolute;left:-5%;right:-5%;top:0;height:48%;pointer-events:none}
 #sky i{position:absolute;width:2px;height:2px;border-radius:50%;background:#f0d9a5;animation:tw 4s ease-in-out infinite alternate}
@@ -240,7 +240,7 @@ const world=$("world"),panels=[...document.querySelectorAll(".panel")];
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),R=(a,b)=>a+Math.random()*(b-a);
 const A=110,LAM=3400,TAU=6.2832;
 const px=s=>A*Math.sin(TAU*s/LAM), dpx=s=>A*TAU/LAM*Math.cos(TAU*s/LAM);
-const S=[0,1800,3600,5400,7200,9000], S0=-1100, SE=9000, VC=.55, VS=.03, SIG=300;
+const S=[0,1800,3600,5400,7200,9000], S0=-500, SE=9000, VC=.55, VS=.03, SIG=300;
 const smooth=u=>u*u*(3-2*u);
 function vel(s){
   let f=1;for(let i=0;i<5;i++){const u=(s-S[i])/SIG;f*=1-Math.exp(-u*u)}
@@ -326,8 +326,8 @@ envelope.addEventListener("click",()=>{
   setTimeout(()=>{
     document.body.classList.add("started");$("intro").classList.add("hide");
     setTimeout(()=>$("intro").remove(),900);
-    render();setTimeout(start,250);
-  },2300);
+    render();start();
+  },1700);
 });
 
 function updateCountdown(){
