@@ -223,11 +223,12 @@ body.started .controls{display:flex}
 /* بيانات الدعوة: عدّل هذه القيم فقط */
 const INVITE = {
   groom:"أحمد", bride:"هديل", tagline:"نبدأ حكايتنا معًا",
-  dateISO:"2027-02-12T19:00:00", dayName:"الجمعة", dayNum:"١٢", monthYear:"فبراير ٢٠٢٧", timeText:"الساعة السابعة مساءً",
-  venue:"قاعة الأحلام", address:"شارع التسعين، التجمع الخامس، القاهرة", mapUrl:"https://maps.google.com/?q=Cairo",
+  dateISO:"2026-12-31T19:00:00", dayName:"الخميس", dayNum:"31", monthYear:"ديسمبر 2026", timeText:"الساعة السابعة مساءً",
+  venue:"قاعة توليب", address:"داخل القلعة، أمام المحكمة، منيا القمح", mapUrl:"https://maps.app.goo.gl/7fqmvHihQx5pSVSm7",
   families:"عائلة أحمد وعائلة هديل",
   coupleImage:"", /* مثال: "couple.png" — اتركه فارغًا للرسمة الكرتونية */
-  whatsapp:"201000000000" /* رقم واتساب بكود الدولة بدون + أو صفر */
+  whatsapp:"201000248527", /* رقم واتساب بكود الدولة بدون + أو صفر */
+  audio:"music.mp3" /* اسم ملف الصوت المرفوع جنب index.html — اتركه "" لتشغيل اللحن المولّد */
 };
 const $=id=>document.getElementById(id), setText=(id,v)=>{$(id).textContent=v};
 [["introGroom",INVITE.groom],["introBride",INVITE.bride],["groomName",INVITE.groom],["brideName",INVITE.bride],["tagline",INVITE.tagline],["dayName",INVITE.dayName],["dayNum",INVITE.dayNum],["monthYear",INVITE.monthYear],["timeText",INVITE.timeText],["venue",INVITE.venue],["address",INVITE.address],["families",INVITE.families],["seal",(INVITE.groom[0]||"أ")+" ♥ "+(INVITE.bride[0]||"س")],["envNames",INVITE.groom+" & "+INVITE.bride]].forEach(a=>setText(...a));
@@ -336,13 +337,13 @@ function updateCountdown(){
 }
 updateCountdown();setInterval(updateCountdown,1000);
 
-/* موسيقى هادئة مولّدة بـ Web Audio */
+/* موسيقى هادئة مولّدة بـ Web Audio (احتياطي لو مفيش ملف صوت) */
 let ac,mg,musicOn=false,starting=false,mt,ms=0;
 const EIGHTH=.26,mtof=m=>440*Math.pow(2,(m-69)/12);
 const chords=[[48,52,55,60],[43,50,55,59],[45,52,57,60],[40,47,52,55],[41,48,53,57],[48,52,55,60],[41,48,53,57],[43,50,55,59]];
 const MEL=[[[0,76,2],[2,79,2],[4,84,2],[6,79,2]],[[0,74,2],[2,79,2],[4,83,2],[6,79,2]],[[0,72,2],[2,76,2],[4,81,2],[6,76,2]],[[0,71,2],[2,76,2],[4,79,3],[7,76,1]],[[0,72,2],[2,77,2],[4,81,2],[6,77,2]],[[0,76,2],[2,79,2],[4,84,3],[7,83,1]],[[0,81,2],[2,79,2],[4,77,2],[6,72,2]],[[0,74,1],[1,77,1],[2,79,2],[4,83,3],[7,79,1]]];
 function note(f,t,d,v){const dec=Math.min(d,Math.max(.6,2.4-f/400));[[1,1],[2,.42],[3,.2],[4,.09]].forEach(([h,a],i)=>{const o=ac.createOscillator(),g=ac.createGain();o.type="sine";o.frequency.value=f*h*(1+i*.0004);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v*a,t+.006);g.gain.exponentialRampToValueAtTime(.0001,t+dec/(1+i*.6));o.connect(g);g.connect(mg);o.start(t);o.stop(t+dec+.05)})}
-async function startAmbience(){
+async function startSynth(){
   if(musicOn||starting)return;starting=true;
   try{
     if(!ac){const C=window.AudioContext||window.webkitAudioContext;if(!C)throw 0;ac=new C();mg=ac.createGain();mg.gain.value=.55;const f=ac.createBiquadFilter();f.type="lowpass";f.frequency.value=5200;mg.connect(f);f.connect(ac.destination);const cv=ac.createConvolver(),n=ac.sampleRate*1.8|0,bf=ac.createBuffer(2,n,ac.sampleRate);for(let c=0;c<2;c++){const d=bf.getChannelData(c);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,2.6)}cv.buffer=bf;const wet=ac.createGain();wet.gain.value=.28;f.connect(cv);cv.connect(wet);wet.connect(ac.destination)}
@@ -352,8 +353,27 @@ async function startAmbience(){
     mt=setInterval(()=>{if(!musicOn||ac.state!=="running")return;while(next<ac.currentTime+.8){const bar=Math.floor(ms/8)%8,e=ms%8,c=chords[bar];note(mtof(c[[0,1,2,3,2,1,2,1][e]]),next,e?1.4:2.6,e?.07:.13);MEL[bar].forEach(m=>{if(m[0]===e)note(mtof(m[1]),next,m[2]*EIGHTH*1.6,.16)});next+=EIGHTH;ms++}},120);
   }catch(e){musicOn=false;$("musicBtn").textContent="♪"}finally{starting=false}
 }
-function stopAmbience(){musicOn=false;clearInterval(mt);if(ac&&ac.state==="running")ac.suspend();$("musicBtn").textContent="♪"}
-$("musicBtn").addEventListener("click",()=>musicOn?stopAmbience():startAmbience());
+function stopSynth(){musicOn=false;clearInterval(mt);if(ac&&ac.state==="running")ac.suspend();$("musicBtn").textContent="♪"}
+
+/* تشغيل ملف الصوت المرفوع، ولو مش موجود يشتغل اللحن المولّد تلقائيًا */
+let track=null,trackOn=false;
+function startAmbience(){
+  if(INVITE.audio){
+    if(!track){
+      track=new Audio(INVITE.audio);track.loop=true;track.volume=.85;
+      track.addEventListener("error",()=>{INVITE.audio="";track=null;trackOn=false;startSynth()});
+    }
+    track.play().then(()=>{trackOn=true;$("musicBtn").textContent="♫"})
+      .catch(()=>{INVITE.audio="";track=null;startSynth()});
+    return;
+  }
+  startSynth();
+}
+function stopAmbience(){
+  if(track){track.pause();trackOn=false;$("musicBtn").textContent="♪"}
+  stopSynth();
+}
+$("musicBtn").addEventListener("click",()=>(trackOn||musicOn)?stopAmbience():startAmbience());
 
 /* تأكيد الحضور */
 let attending=null,guests=1;
